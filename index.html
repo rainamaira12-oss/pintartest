@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="galaxy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PintarTest - Aplikasi Ujian Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        [x-cloak] { display: none !important; }
+        :root {
+            --bg-color: #1d232a; --text-color: #a6adbb; --card-bg: #2a323c;
+            --primary-color: #661ae6; --secondary-color: #d926a9; --accent-color: #37cdbe;
+            --border-color: #4b5563;
+        }
+        [data-theme="pink"] {
+            --bg-color: #fce4ec; --text-color: #880e4f; --card-bg: #ffffff;
+            --primary-color: #ec407a; --secondary-color: #ad1457; --accent-color: #f06292;
+            --border-color: #f8bbd0;
+        }
+        [data-theme="retro"] {
+            --bg-color: #e4d8b4; --text-color: #7d5a3f; --card-bg: #f2e9d3;
+            --primary-color: #ef9995; --secondary-color: #a4cbb4; --accent-color: #666666;
+            --border-color: #c8bda2;
+        }
+        [data-theme="minimalis"] {
+            --bg-color: #f9fafb; --text-color: #111827; --card-bg: #ffffff;
+            --primary-color: #3b82f6; --secondary-color: #6366f1; --accent-color: #10b981;
+            --border-color: #e5e7eb;
+        }
+        [data-theme="dark"] {
+            --bg-color: #111827; --text-color: #d1d5db; --card-bg: #1f2937;
+            --primary-color: #38bdf8; --secondary-color: #818cf8; --accent-color: #34d399;
+            --border-color: #4b5563;
+        }
+        [data-theme="blue"] {
+            --bg-color: #e0f2fe; --text-color: #0c4a6e; --card-bg: #ffffff;
+            --primary-color: #3b82f6; --secondary-color: #60a5fa; --accent-color: #2dd4bf;
+            --border-color: #bae6fd;
+        }
+        [data-theme="lilac"] {
+            --bg-color: #f5f3ff; --text-color: #5b21b6; --card-bg: #ffffff;
+            --primary-color: #a78bfa; --secondary-color: #7c3aed; --accent-color: #4ade80;
+            --border-color: #ddd6fe;
+        }
+        [data-theme="y2k"] {
+            --bg-color: #1a202c; --text-color: #e2e8f0; --card-bg: #2d3748;
+            --primary-color: #00a8ff; --secondary-color: #ec4899; --accent-color: #39ff14;
+            --border-color: #4a5568;
+        }
+        [data-theme="vintage"] {
+            --bg-color: #fdf6e3; --text-color: #583d26; --card-bg: #faf3e0;
+            --primary-color: #a52a2a; --secondary-color: #6b8e23; --accent-color: #daa520;
+            --border-color: #d2c8aa;
+        }
+        body { background-color: var(--bg-color); color: var(--text-color); transition: background-color 0.3s, color 0.3s; }
+        .card { background-color: var(--card-bg); border: 1px solid var(--border-color); }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-secondary { background-color: var(--secondary-color); color: white; }
+        .btn-accent { background-color: var(--accent-color); color: #1f2937; }
+        .btn-danger { background-color: #ef4444; color: white; }
+        .text-primary { color: var(--primary-color); }
+        .border-primary { border-color: var(--primary-color); }
+        .input-field { background-color: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-color); }
+        .input-field:focus { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        .theme-selector button { border: 2px solid transparent; transition: all 0.2s; }
+        .theme-selector button.active { transform: scale(1.15); box-shadow: 0 0 10px var(--accent-color); border-color: var(--accent-color); }
+        .modal-backdrop { background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: var(--card-bg); }
+        .option-label { border: 2px solid var(--border-color); }
+        .option-label.selected { border-color: var(--primary-color); background-color: color-mix(in srgb, var(--primary-color) 20%, transparent); }
+    </style>
+</head>
+<body class="antialiased min-h-screen" x-data="pintarTestApp()" x-cloak>
+    <div id="notification" x-show="notification.show" 
+         class="fixed top-5 right-5 z-50 p-4 rounded-md text-white"
+         :class="notification.type === 'success' ? 'bg-green-500' : 'bg-red-500'"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 transform translate-x-full"
+         x-transition:enter-end="opacity-100 transform translate-x-0"
+         x-transition:leave="transition ease-in duration-300"
+         x-transition:leave-start="opacity-100 transform translate-x-0"
+         x-transition:leave-end="opacity-0 transform translate-x-full"
+         x-text="notification.message">
+    </div>
+
+    <!-- Halaman Awal -->
+    <div x-show="currentPage === 'landing'" class="flex flex-col items-center justify-center min-h-screen p-4">
+        <div class="text-center">
+            <img src="https://storage.googleapis.com/gemini-prod/images/1000246096.jpg" alt="PintarTest Logo" class="w-24 h-24 mx-auto mb-4 rounded-full shadow-lg">
+            <h1 class="text-4xl md:text-5xl font-extrabold" style="color: var(--text-color);">Selamat Datang di <span class="text-primary">PintarTest</span></h1>
+            <p class="mt-2 text-lg">Platform Ujian Online untuk Evaluasi Pembelajaran yang Efektif.</p>
+        </div>
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl">
+            <div @click="selectRole('admin')" class="card p-8 rounded-xl shadow-lg text-center cursor-pointer hover:scale-105 hover:shadow-2xl transition-transform duration-300">
+                <svg class="w-16 h-16 mx-auto text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                <h2 class="mt-4 text-2xl font-bold">Admin</h2>
+                <p class="mt-2 text-sm">Manajemen pengguna, jadwal ujian, dan monitoring.</p>
+            </div>
+            <div @click="selectRole('guru')" class="card p-8 rounded-xl shadow-lg text-center cursor-pointer hover:scale-105 hover:shadow-2xl transition-transform duration-300">
+                 <svg class="w-16 h-16 mx-auto text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <h2 class="mt-4 text-2xl font-bold">Guru</h2>
+                <p class="mt-2 text-sm">Membuat soal ujian, mengelola kelas, dan melihat hasil.</p>
+            </div>
+            <div @click="selectRole('siswa')" class="card p-8 rounded-xl shadow-lg text-center cursor-pointer hover:scale-105 hover:shadow-2xl transition-transform duration-300">
+                <svg class="w-16 h-16 mx-auto text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                <h2 class="mt-4 text-2xl font-bold">Siswa</h2>
+                <p class="mt-2 text-sm">Mengerjakan ujian, melihat nilai, dan peringkat kelas.</p>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg card mt-12 w-full max-w-4xl">
+            <h3 class="font-semibold text-center mb-3">Pilih Tema</h3>
+            <div class="flex justify-center flex-wrap gap-2 theme-selector">
+                <button @click="setTheme('galaxy')" :class="{'active': theme === 'galaxy'}" class="w-8 h-8 rounded-full" style="background-color: #2a323c" title="Galaxy"></button>
+                <button @click="setTheme('pink')" :class="{'active': theme === 'pink'}" class="w-8 h-8 rounded-full" style="background-color: #fce4ec" title="Pink"></button>
+                <button @click="setTheme('retro')" :class="{'active': theme === 'retro'}" class="w-8 h-8 rounded-full" style="background-color: #e4d8b4" title="Retro"></button>
+                <button @click="setTheme('minimalis')" :class="{'active': theme === 'minimalis'}" class="w-8 h-8 rounded-full" style="background-color: #f9fafb" title="Minimalis"></button>
+                <button @click="setTheme('dark')" :class="{'active': theme === 'dark'}" class="w-8 h-8 rounded-full" style="background-color: #1f2937" title="Dark"></button>
+                <button @click="setTheme('blue')" :class="{'active': theme === 'blue'}" class="w-8 h-8 rounded-full" style="background-color: #e0f2fe" title="Blue"></button>
+                <button @click="setTheme('lilac')" :class="{'active': theme === 'lilac'}" class="w-8 h-8 rounded-full" style="background-color: #f5f3ff" title="Lilac"></button>
+                <button @click="setTheme('y2k')" :class="{'active': theme === 'y2k'}" class="w-8 h-8 rounded-full" style="background-color: #2d3748" title="Y2K"></button>
+                <button @click="setTheme('vintage')" :class="{'active': theme === 'vintage'}" class="w-8 h-8 rounded-full" style="background-color: #fdf6e3" title="Vintage"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman Login / Register -->
+    <div x-show="['login', 'register'].includes(currentPage)" class="flex items-center justify-center min-h-screen p-4">
+        <div class="card w-full max-w-md p-8 rounded-xl shadow-2xl relative">
+            <button @click="resetToLanding()" class="absolute top-4 left-4 text-primary hover:underline">&larr; Kembali</button>
+            <div class="text-center mb-8">
+                <img src="https://storage.googleapis.com/gemini-prod/images/1000246096.jpg" alt="PintarTest Logo" class="w-16 h-16 mx-auto mb-2 rounded-full">
+                <h2 class="text-2xl font-bold" x-text="currentPage === 'login' ? 'Login ' + selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1) : 'Daftar Admin'"></h2>
+            </div>
+            <form @submit.prevent>
+                <div class="mb-4" x-show="currentPage === 'register'"><label class="block mb-2 text-sm font-medium">Nama Lengkap</label><input type="text" x-model="form.nama" class="input-field w-full p-2.5 rounded-lg" required></div>
+                <div class="mb-4"><label class="block mb-2 text-sm font-medium" x-text="selectedRole === 'siswa' ? 'NISN' : 'Username'"></label><input type="text" x-model="form.username" class="input-field w-full p-2.5 rounded-lg" required></div>
+                <div class="mb-6 relative">
+                    <label class="block mb-2 text-sm font-medium">Password</label>
+                    <input :type="showPassword ? 'text' : 'password'" x-model="form.password" class="input-field w-full p-2.5 rounded-lg" required>
+                    <button type="button" @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 top-7 px-3 flex items-center text-sm">
+                        <svg x-show="!showPassword" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                        <svg x-show="showPassword" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .525-1.666 1.487-3.16 2.67-4.331M15 12a3 3 0 11-6 0 3 3 0 016 0zm6 0c.056-.173.107-.348.153-.525A19.953 19.953 0 0021.542 12c-1.274-4.057-5.064-7-9.542-7-1.135 0-2.236.223-3.28.631M3 3l18 18" /></svg>
+                    </button>
+                </div>
+                <button type="button" @click="currentPage === 'login' ? handleLogin() : handleRegister()" class="w-full btn-primary font-medium rounded-lg text-sm px-5 py-2.5 text-center" x-text="currentPage === 'login' ? 'Login' : 'Daftar'"></button>
+                <p class="text-sm text-center mt-4" x-show="currentPage === 'login' && selectedRole === 'admin'">Belum punya akun? <a href="#" @click.prevent="currentPage = 'register'" class="font-medium text-primary hover:underline">Daftar di sini</a></p>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Dashboard -->
+    <template x-if="isLoggedIn && currentUser">
+        <div class="md:flex min-h-screen">
+            <!-- Sidebar -->
+            <aside class="w-full md:w-64 card md:rounded-none p-4 flex-shrink-0 flex flex-col justify-between">
+                <div>
+                    <div class="text-center mb-8">
+                        <img src="https://storage.googleapis.com/gemini-prod/images/1000246096.jpg" alt="PintarTest Logo" class="w-16 h-16 mx-auto mb-2 rounded-full">
+                        <h2 class="text-xl font-bold">PintarTest</h2>
+                        <p class="text-sm" x-text="currentUser.nama"></p>
+                        <span class="text-xs px-2 py-0.5 rounded-full mt-1 inline-block" 
+                            :class="{ 'bg-blue-500 text-white': currentUser.role === 'admin', 'bg-purple-500 text-white': currentUser.role === 'guru', 'bg-green-500 text-white': currentUser.role === 'siswa' }"
+                            x-text="currentUser.role">
+                        </span>
+                    </div>
+                    <nav>
+                        <ul>
+                            <template x-if="currentUser.role === 'admin'">
+                                <div>
+                                    <li class="mb-2"><a @click.prevent="currentView = 'adminDashboard'" href="#" class="flex items-center p-2 rounded-lg" :class="{'bg-primary text-white': currentView === 'adminDashboard'}">Dashboard</a></li>
+                                    <li class="mb-2"><a @click.prevent="currentView = 'manageGuru'" href="#" class="flex items-center p-2 rounded-lg" :class="{'bg-primary text-white': currentView === 'manageGuru'}">Kelola Guru</a></li>
+                                    <li class="mb-2"><a @click.prevent="currentView = 'manageSiswa'" href="#" class="flex items-center p-2 rounded-lg" :class="{'bg-primary text-white': currentView === 'manageSiswa'}">Kelola Siswa</a></li>
+                                    <li class="mb-2"><a @click.prevent="viewResults()" href="#" class="flex items-center p-2 rounded-lg" :class="{'bg-primary text-white': currentView === 'hasilUjian'}">Hasil Ujian</a></li>
+                                </div>
+                            </template>
+                            <template x-if="currentUser.role === 'guru'">
+                               <div>
+                                    <li class="mb-2"><a @click.prevent="currentView = 'guruDashboard'" href="#" class="flex items-center p-2 rounded-lg" :class="{'bg-primary text-white': currentView === 'guruDashboard'}">Dashboard</a></li>
+                                    <li class="mb-2"><a @click.prevent="currentView = 'manageSoal'" href="#" class="flex items-center p-2 rounded-lg" :class="{'bg-primary text-white': currentView === 'manageSoal'}">Buat Ujian</a></li>
+                                    <li class="mb-2"><a @click.prevent="viewResults()" href="#" class="flex items-center p-2 rounded-lg" :class="{'bg-primary text-white': currentView === 'hasilUjian'}">Hasil Ujian</a></li>
+                               </div>
+                            </template>
+                             <template x-if="currentUser.role === 'siswa'">
+                               <div>
+                                    <li class="mb-2"><a @click.prevent="currentView = 'siswaDashboard'" href="#" class="flex items-center p-2 rounded-lg" :class="{'bg-primary text-white': currentView === 'siswaDashboard'}">Dashboard</a></li>
+                                    <li class="mb-2"><a @click.prevent="currentView = 'riwayatUjian'" href="#" class="flex items-center p-2 rounded-lg" :class="{'bg-primary text-white': currentView === 'riwayatUjian'}">Riwayat Ujian</a></li>
+                               </div>
+                            </template>
+                        </ul>
+                    </nav>
+                </div>
+                <div><button @click="handleLogout()" class="w-full mt-4 btn-secondary p-2 rounded-lg">Logout</button></div>
+            </aside>
+
+            <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+                <h1 class="text-xl md:text-3xl font-bold mb-6 text-center md:text-left" x-text="getPageTitle()"></h1>
+
+                <!-- Admin Content -->
+                <div x-show="currentUser.role === 'admin'">
+                    <div x-show="currentView === 'adminDashboard'"><p>Selamat datang di dashboard Admin. Di sini Anda dapat mengelola seluruh aspek aplikasi.</p></div>
+                    <div x-show="currentView === 'manageGuru'">
+                        <button @click="openAddModal('guru')" class="btn-primary font-bold py-2 px-4 rounded-lg mb-4">Tambah Guru</button>
+                        <div class="card rounded-lg overflow-x-auto">
+                            <table class="w-full text-left min-w-[600px]">
+                                <thead class="border-b border-border-color"><tr><th class="p-4">Nama</th><th class="p-4">Username</th><th class="p-4">Mata Pelajaran</th><th class="p-4">Aksi</th></tr></thead>
+                                <tbody>
+                                    <template x-if="gurus.length === 0"><tr><td colspan="4" class="p-4 text-center">Belum ada data guru.</td></tr></template>
+                                    <template x-for="guru in gurus" :key="guru.id">
+                                        <tr class="border-b border-border-color"><td class="p-4" x-text="guru.nama"></td><td class="p-4" x-text="guru.username"></td><td class="p-4" x-text="guru.mapel"></td>
+                                        <td class="p-4">
+                                            <button @click="openEditModal(guru)" class="btn-accent text-sm py-1 px-2 rounded-md">Edit</button>
+                                            <button @click="deleteUser(guru.id, 'guru')" class="btn-danger text-sm py-1 px-2 rounded-md ml-2">Hapus</button>
+                                        </td></tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div x-show="currentView === 'manageSiswa'">
+                         <button @click="openAddModal('siswa')" class="btn-primary font-bold py-2 px-4 rounded-lg mb-4">Tambah Siswa</button>
+                         <div class="card rounded-lg overflow-x-auto">
+                            <table class="w-full text-left min-w-[600px]">
+                                <thead class="border-b border-border-color"><tr><th class="p-4">Nama</th><th class="p-4">NISN</th><th class="p-4">Kelas</th><th class="p-4">Aksi</th></tr></thead>
+                                <tbody>
+                                    <template x-if="siswas.length === 0"><tr><td colspan="4" class="p-4 text-center">Belum ada data siswa.</td></tr></template>
+                                    <template x-for="siswa in siswas" :key="siswa.id">
+                                        <tr class="border-b border-border-color"><td class="p-4" x-text="siswa.nama"></td><td class="p-4" x-text="siswa.username"></td><td class="p-4" x-text="siswa.kelas"></td>
+                                        <td class="p-4">
+                                            <button @click="openEditModal(siswa)" class="btn-accent text-sm py-1 px-2 rounded-md">Edit</button>
+                                            <button @click="deleteUser(siswa.id, 'siswa')" class="btn-danger text-sm py-1 px-2 rounded-md ml-2">Hapus</button>
+                                        </td></tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guru Content -->
+                <div x-show="currentUser.role === 'guru'">
+                    <div x-show="currentView === 'guruDashboard'">
+                        <h2 class="text-xl font-bold mb-4">Ujian yang Telah Anda Buat</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                             <template x-if="myExams().length === 0">
+                                <p>Anda belum membuat ujian. Silakan buat ujian baru di menu "Buat Ujian".</p>
+                            </template>
+                            <template x-for="exam in myExams()" :key="exam.id">
+                                <div class="card p-6 rounded-lg flex flex-col justify-between">
+                                   <div>
+                                       <span class="text-xs px-2 py-1 rounded-full btn-accent" x-text="exam.mapel"></span>
+                                       <h3 class="text-lg font-bold mt-2" x-text="exam.title"></h3>
+                                       <p class="text-sm mt-1">Untuk Kelas: <span class="font-semibold" x-text="exam.kelas"></span></p>
+                                   </div>
+                                   <div class="mt-4">
+                                       <label class="text-xs">Token Ujian</label>
+                                       <div class="flex items-center gap-2 mt-1">
+                                            <input type="text" :value="exam.token" readonly class="input-field w-full p-2 rounded-md font-mono text-center">
+                                            <button @click="copyToken(exam.token)" class="btn-secondary p-2 rounded-md" title="Salin Token">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                            </button>
+                                       </div>
+                                   </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div x-show="currentView === 'manageSoal'">
+                        <!-- Form Buat Ujian -->
+                        <template x-if="!editingExam">
+                             <div class="card p-6 rounded-lg max-w-2xl mx-auto">
+                                <h2 class="text-xl font-bold mb-4">Buat Ujian Baru</h2>
+                                <div class="space-y-4">
+                                    <div><label>Nama Ujian</label><input type="text" x-model="newExam.title" class="input-field w-full mt-1 p-2 rounded-md"></div>
+                                    <div><label>Mata Pelajaran</label><input type="text" :value="currentUser.mapel" class="input-field w-full mt-1 p-2 rounded-md" disabled></div>
+                                    <div><label>Kelas</label><input type="text" x-model="newExam.kelas" placeholder="Contoh: 10 IPA 1" class="input-field w-full mt-1 p-2 rounded-md"></div>
+                                    <div><label>Durasi (menit)</label><input type="number" x-model.number="newExam.duration" class="input-field w-full mt-1 p-2 rounded-md"></div>
+                                </div>
+                                <button @click="createExam()" class="btn-primary w-full mt-6 py-2 px-4 rounded-lg">Simpan & Lanjut Tambah Soal</button>
+                            </div>
+                        </template>
+                       
+                        <!-- Form Tambah Soal -->
+                        <template x-if="editingExam">
+                            <div class="flex flex-col lg:flex-row gap-6">
+                                <div class="lg:w-1/3">
+                                    <h3 class="font-bold text-lg mb-2">Daftar Soal</h3>
+                                    <div class="card p-4 rounded-lg h-96 overflow-y-auto">
+                                        <template x-if="editingExam.questions.length === 0"><p class="text-sm">Belum ada soal.</p></template>
+                                        <ul class="space-y-2">
+                                            <template x-for="(q, index) in editingExam.questions">
+                                                <li class="p-2 rounded-md border border-border-color text-sm">
+                                                   <span class="font-bold" x-text="`#${index + 1}: `"></span>
+                                                   <span x-text="q.question.substring(0, 30) + (q.question.length > 30 ? '...' : '')"></span>
+                                                </li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="lg:w-2/3">
+                                    <h3 class="font-bold text-lg mb-2">Tambah Soal Baru</h3>
+                                     <div class="card p-4 rounded-lg">
+                                        <div class="space-y-4">
+                                            <div>
+                                                <label>Jenis Soal</label>
+                                                <select x-model="newQuestion.type" class="input-field w-full mt-1 p-2 rounded-md">
+                                                    <option value="mcq">Pilihan Ganda</option>
+                                                    <option value="essay">Esai</option>
+                                                </select>
+                                            </div>
+                                            <div><label>Pertanyaan</label><textarea x-model="newQuestion.question" rows="3" class="input-field w-full mt-1 p-2 rounded-md"></textarea></div>
+                                            <template x-if="newQuestion.type === 'mcq'">
+                                                <div>
+                                                    <label>Pilihan Jawaban (Pilih jawaban yang benar)</label>
+                                                    <div class="space-y-2 mt-2">
+                                                        <template x-for="(option, index) in newQuestion.options">
+                                                            <div class="flex items-center">
+                                                                <input type="radio" :name="'correctAnswer' + editingExam.questions.length" :value="index" x-model.number="newQuestion.answer" class="mr-2 h-4 w-4 accent-primary">
+                                                                <input type="text" x-model="newQuestion.options[index]" :placeholder="`Pilihan ${index + 1}`" class="input-field w-full p-2 rounded-md">
+                                                            </div>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                        </div>
+                                        <button @click="addQuestion()" class="btn-accent w-full mt-4 py-2 px-4 rounded-lg">Tambah Soal Ini</button>
+                                    </div>
+                                    <button @click="finishEditingExam()" class="btn-primary w-full mt-6 py-2 px-4 rounded-lg">Selesai & Simpan Ujian</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Shared View: Hasil Ujian (For Admin & Guru) -->
+                <div x-show="currentView === 'hasilUjian'">
+                     <template x-if="examsToShow().length === 0">
+                        <p>Belum ada ujian yang dibuat atau dikerjakan.</p>
+                    </template>
+                    <div class="space-y-8">
+                        <template x-for="exam in examsToShow()" :key="exam.id">
+                             <div class="card p-6 rounded-lg">
+                                <h2 class="text-2xl font-bold mb-2" x-text="exam.title"></h2>
+                                <p class="mb-6">Kelas <span class="font-semibold" x-text="exam.kelas"></span><span x-show="currentUser.role === 'admin'"> oleh <span class="font-semibold" x-text="getGuruName(exam.createdBy)"></span></span></p>
+                                
+                                <template x-if="getResultsForExam(exam.id).length > 0">
+                                    <div>
+                                        <!-- Leaderboard -->
+                                        <h3 class="text-xl font-bold mb-4">Papan Peringkat (3 Teratas)</h3>
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 items-end">
+                                            <!-- Rank 2 -->
+                                            <div class="md:order-1">
+                                                <template x-if="getResultsForExam(exam.id)[1]">
+                                                    <div class="card p-4 rounded-lg text-center border-2 border-slate-400 h-full flex flex-col justify-center">
+                                                        <div class="text-4xl">🥈</div>
+                                                        <h4 class="font-bold text-lg" x-text="getResultsForExam(exam.id)[1].studentName"></h4>
+                                                        <p class="text-2xl font-bold text-primary" x-text="getResultsForExam(exam.id)[1].score"></p>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                            <!-- Rank 1 -->
+                                            <div class="md:order-2">
+                                                <template x-if="getResultsForExam(exam.id)[0]">
+                                                    <div class="card p-6 rounded-lg text-center border-4 border-yellow-400 transform md:scale-110">
+                                                        <div class="text-5xl">🥇</div>
+                                                        <h4 class="font-bold text-xl" x-text="getResultsForExam(exam.id)[0].studentName"></h4>
+                                                        <p class="text-3xl font-bold text-primary" x-text="getResultsForExam(exam.id)[0].score"></p>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                             <!-- Rank 3 -->
+                                            <div class="md:order-3">
+                                                <template x-if="getResultsForExam(exam.id)[2]">
+                                                     <div class="card p-4 rounded-lg text-center border-2 border-orange-400 h-full flex flex-col justify-center">
+                                                        <div class="text-4xl">🥉</div>
+                                                        <h4 class="font-bold text-lg" x-text="getResultsForExam(exam.id)[2].studentName"></h4>
+                                                        <p class="text-2xl font-bold text-primary" x-text="getResultsForExam(exam.id)[2].score"></p>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+
+                                        <!-- Full Results Table -->
+                                        <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-4 gap-4">
+                                             <h3 class="text-xl font-bold">Semua Hasil</h3>
+                                             <button @click="exportResultsToExcel(exam.id)" class="btn-accent py-2 px-4 rounded-lg flex items-center justify-center gap-2">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                                Export ke Excel
+                                            </button>
+                                        </div>
+                                         <div class="card rounded-lg overflow-x-auto">
+                                            <table class="w-full text-left min-w-[600px]">
+                                                <thead class="border-b border-border-color">
+                                                    <tr>
+                                                        <th class="p-4">Peringkat</th>
+                                                        <th class="p-4">Nama Siswa</th>
+                                                        <th class="p-4">Nilai</th>
+                                                        <th class="p-4">Waktu Mengerjakan</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template x-for="(result, index) in getResultsForExam(exam.id)">
+                                                        <tr class="border-b border-border-color">
+                                                            <td class="p-4" x-text="index + 1"></td>
+                                                            <td class="p-4" x-text="result.studentName"></td>
+                                                            <td class="p-4 font-bold" x-text="result.score"></td>
+                                                            <td class="p-4" x-text="new Date(result.timestamp).toLocaleString('id-ID')"></td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </template>
+                                 <template x-if="getResultsForExam(exam.id).length === 0">
+                                    <p class="text-center p-4">Belum ada siswa yang mengerjakan ujian ini.</p>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                 <!-- Siswa Content -->
+                 <div x-show="currentUser.role === 'siswa'">
+                    <div x-show="currentView === 'siswaDashboard'">
+                        <h2 class="text-xl font-bold mb-4">Ujian Tersedia</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <template x-if="availableExams().length === 0">
+                                <p>Tidak ada ujian yang tersedia untuk kelas Anda saat ini.</p>
+                            </template>
+                            <template x-for="exam in availableExams()" :key="exam.id">
+                                <div class="card p-6 rounded-lg flex flex-col justify-between">
+                                   <div>
+                                       <span class="text-xs px-2 py-1 rounded-full btn-accent" x-text="exam.mapel"></span>
+                                       <h3 class="text-lg font-bold mt-2" x-text="exam.title"></h3>
+                                       <p class="text-sm mt-1">Oleh: <span x-text="getGuruName(exam.createdBy)"></span></p>
+                                       <p class="text-sm mt-1">Durasi: <span x-text="exam.duration + ' Menit'"></span></p>
+                                   </div>
+                                   <div class="mt-4">
+                                       <input type="text" :id="'token-' + exam.id" placeholder="Masukkan Token Ujian" class="input-field w-full p-2 rounded-md">
+                                       <button @click="startExam(exam.id)" class="btn-primary w-full mt-2 py-2 rounded-lg">Mulai Kerjakan</button>
+                                   </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div x-show="currentView === 'riwayatUjian'">
+                        <h2 class="text-xl font-bold mb-4">Riwayat Ujian Anda</h2>
+                        <div class="card rounded-lg overflow-x-auto">
+                           <table class="w-full text-left min-w-[600px]">
+                                <thead class="border-b border-border-color">
+                                    <tr>
+                                        <th class="p-4">Nama Ujian</th>
+                                        <th class="p-4">Nilai</th>
+                                        <th class="p-4">Waktu Mengerjakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-if="myResults().length === 0">
+                                         <tr><td colspan="3" class="p-4 text-center">Anda belum pernah mengerjakan ujian.</td></tr>
+                                    </template>
+                                    <template x-for="result in myResults()" :key="result.timestamp">
+                                        <tr class="border-b border-border-color">
+                                            <td class="p-4" x-text="result.examTitle"></td>
+                                            <td class="p-4 font-bold" x-text="result.score"></td>
+                                            <td class="p-4" x-text="new Date(result.timestamp).toLocaleString('id-ID')"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Halaman Pengerjaan Ujian -->
+                    <template x-if="currentView === 'examPage' && currentExam">
+                        <div class="card p-6 rounded-lg">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-xl font-bold" x-text="currentExam.title"></h2>
+                                <div class="text-lg font-mono px-4 py-2 rounded-md btn-secondary" x-text="timer.display"></div>
+                            </div>
+                            <div class="border-t border-border-color pt-4 mt-4">
+                                <p class="mb-1">Soal <span x-text="currentQuestionIndex + 1"></span> dari <span x-text="currentExam.questions.length"></span></p>
+                                <p class="text-lg mb-4" x-text="currentExam.questions[currentQuestionIndex].question"></p>
+                                
+                                <template x-if="currentExam.questions[currentQuestionIndex].type === 'mcq'">
+                                    <div class="space-y-3">
+                                        <template x-for="(option, index) in currentExam.questions[currentQuestionIndex].options">
+                                            <label @click="userAnswers[currentQuestionIndex] = index" :class="{'selected': userAnswers[currentQuestionIndex] === index}" class="block p-4 rounded-lg cursor-pointer option-label">
+                                                <input type="radio" :name="'q' + currentQuestionIndex" :value="index" :checked="userAnswers[currentQuestionIndex] === index" class="hidden">
+                                                <span x-text="option"></span>
+                                            </label>
+                                        </template>
+                                    </div>
+                                </template>
+
+                                <template x-if="currentExam.questions[currentQuestionIndex].type === 'essay'">
+                                    <div>
+                                        <textarea x-model="userAnswers[currentQuestionIndex]" rows="5" placeholder="Ketik jawaban Anda di sini..." class="input-field w-full mt-1 p-2 rounded-md"></textarea>
+                                    </div>
+                                </template>
+
+                            </div>
+                            <div class="flex justify-between mt-6">
+                                <button @click="prevQuestion()" :disabled="currentQuestionIndex === 0" class="btn-secondary py-2 px-6 rounded-lg disabled:opacity-50">Sebelumnya</button>
+                                <button x-show="currentQuestionIndex < currentExam.questions.length - 1" @click="nextQuestion()" class="btn-primary py-2 px-6 rounded-lg">Selanjutnya</button>
+                                <button x-show="currentQuestionIndex === currentExam.questions.length - 1" @click="finishExam()" class="btn-accent py-2 px-6 rounded-lg">Selesai</button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Halaman Hasil Ujian -->
+                    <div x-show="currentView === 'resultPage'">
+                        <div class="card p-8 rounded-lg text-center">
+                            <h2 class="text-2xl font-bold mb-2">Ujian Selesai!</h2>
+                            <p class="mb-6">Berikut adalah hasil ujian Anda.</p>
+                            <div class="text-6xl font-extrabold text-primary" x-text="examResult.score"></div>
+                            <p class="font-semibold mt-2">Nilai Akhir</p>
+                            <div class="mt-6 text-left max-w-sm mx-auto grid grid-cols-2 gap-x-6 gap-y-2">
+                                <span>Jawaban Benar (PG):</span> <span class="font-bold" x-text="examResult.correct"></span>
+                                <span>Jawaban Salah (PG):</span> <span class="font-bold" x-text="examResult.wrong"></span>
+                                <span>Soal Esai:</span> <span class="font-bold" x-text="examResult.essay"></span>
+                            </div>
+                            <p class="text-sm mt-4">*Nilai esai akan diperiksa oleh guru Anda.</p>
+                            <button @click="currentView = 'siswaDashboard'" class="btn-primary mt-8 py-2 px-8 rounded-lg">Kembali ke Dashboard</button>
+                        </div>
+                    </div>
+                 </div>
+            </main>
+        </div>
+    </template>
+
+    <!-- Modal Tambah/Edit Pengguna -->
+    <div x-show="showUserModal" class="fixed inset-0 z-40 flex items-center justify-center modal-backdrop p-4" @click.self="closeModal()">
+        <div class="modal-content w-full max-w-md p-6 rounded-lg shadow-lg" x-trap.noscroll="showUserModal">
+            <h2 class="text-xl font-bold mb-4" x-text="(modalMode === 'add' ? 'Tambah ' : 'Edit ') + (newUserForm.role === 'guru' ? 'Guru' : 'Siswa')"></h2>
+            <form @submit.prevent="saveUser()">
+                <div class="mb-4"><label class="block mb-2 text-sm font-medium">Nama Lengkap</label><input type="text" x-model="newUserForm.nama" class="input-field w-full p-2.5 rounded-lg" required></div>
+                <div class="mb-4"><label class="block mb-2 text-sm font-medium" x-text="newUserForm.role === 'guru' ? 'Username' : 'NISN'"></label><input type="text" x-model="newUserForm.username" class="input-field w-full p-2.5 rounded-lg" required></div>
+                <div class="mb-4 relative">
+                    <label class="block mb-2 text-sm font-medium">Password</label>
+                    <input :type="showPasswordInModal ? 'text' : 'password'" x-model="newUserForm.password" class="input-field w-full p-2.5 rounded-lg" :placeholder="modalMode === 'edit' ? 'Kosongkan jika tidak diubah' : ''" :required="modalMode === 'add'">
+                    <button type="button" @click="showPasswordInModal = !showPasswordInModal" class="absolute inset-y-0 right-0 top-7 px-3 flex items-center text-sm"><svg x-show="!showPasswordInModal" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg><svg x-show="showPasswordInModal" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .525-1.666 1.487-3.16 2.67-4.331M15 12a3 3 0 11-6 0 3 3 0 016 0zm6 0c.056-.173.107-.348.153-.525A19.953 19.953 0 0021.542 12c-1.274-4.057-5.064-7-9.542-7-1.135 0-2.236.223-3.28.631M3 3l18 18" /></svg></button>
+                </div>
+                <div class="mb-6"><label class="block mb-2 text-sm font-medium" x-text="newUserForm.role === 'guru' ? 'Mata Pelajaran' : 'Kelas'"></label><input type="text" x-model="newUserForm.roleSpecific" class="input-field w-full p-2.5 rounded-lg" required></div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" @click="closeModal()" class="btn-secondary py-2 px-4 rounded-lg">Batal</button>
+                    <button type="submit" class="btn-primary py-2 px-4 rounded-lg" x-text="modalMode === 'add' ? 'Simpan' : 'Update'"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div x-show="showConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4" @click.self="closeConfirmModal()">
+        <div class="modal-content w-full max-w-sm p-6 rounded-lg shadow-lg" x-trap.noscroll="showConfirmModal">
+            <h2 class="text-lg font-bold mb-4">Konfirmasi Hapus</h2>
+            <p x-text="confirmMessage"></p>
+            <div class="flex justify-end space-x-4 mt-6">
+                <button type="button" @click="closeConfirmModal()" class="btn-secondary py-2 px-4 rounded-lg">Batal</button>
+                <button type="button" @click="executeConfirm()" class="btn-danger py-2 px-4 rounded-lg">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function pintarTestApp() {
+        return {
+            // State
+            currentPage: 'landing', currentView: '', selectedRole: '',
+            isLoggedIn: false, currentUser: null,
+            form: { nama: '', username: '', password: '' },
+            showPassword: false, showPasswordInModal: false,
+            notification: { show: false, message: '', type: 'success' },
+            gurus: [], siswas: [], exams: [], examResults: [],
+            showUserModal: false, modalMode: 'add', 
+            newUserForm: { id: null, nama: '', username: '', password: '', roleSpecific: '', role: '' },
+            newExam: { title: '', kelas: '', duration: 60, mapel: '' },
+            newQuestion: { type: 'mcq', question: '', options: ['', '', '', ''], answer: 0 },
+            editingExam: null,
+            currentExam: null,
+            currentQuestionIndex: 0,
+            userAnswers: [],
+            examResult: { score: 0, correct: 0, wrong: 0, essay: 0 },
+            timer: { interval: null, totalSeconds: 3600, display: '01:00:00' },
+            theme: 'galaxy',
+            showConfirmModal: false, confirmAction: null, confirmMessage: '',
+
+            // Methods
+            init() {
+                this.setTheme(localStorage.getItem('pintarTestTheme') || 'galaxy');
+                this.loadInitialData();
+                console.log("PintarTest App Initialized");
+            },
+            setTheme(newTheme) {
+                this.theme = newTheme;
+                document.documentElement.setAttribute('data-theme', newTheme);
+            },
+            showNotif(message, type = 'success') {
+                this.notification = { message, type, show: true };
+                setTimeout(() => this.notification.show = false, 3000);
+            },
+            resetToLanding() {
+                this.currentPage = 'landing';
+                this.selectedRole = '';
+                this.form = { nama: '', username: '', password: '' };
+            },
+            selectRole(role) {
+                this.selectedRole = role;
+                this.currentPage = 'login';
+            },
+            getUsersFromStorage() { return JSON.parse(localStorage.getItem('pintarTestUsers')) || { admins: [], gurus: [], siswas: [] }; },
+            saveUsersToStorage(users) { localStorage.setItem('pintarTestUsers', JSON.stringify(users)); },
+            getExamsFromStorage() { return JSON.parse(localStorage.getItem('pintarTestExams')) || []; },
+            saveExamsToStorage(exams) { localStorage.setItem('pintarTestExams', JSON.stringify(exams)); },
+            getResultsFromStorage() { return JSON.parse(localStorage.getItem('pintarTestResults')) || []; },
+            saveResultsToStorage(results) { localStorage.setItem('pintarTestResults', JSON.stringify(results)); },
+
+            loadInitialData() {
+                if (!localStorage.getItem('pintarTestUsers')) this.saveUsersToStorage({ admins: [], gurus: [], siswas: [] });
+                if (!localStorage.getItem('pintarTestExams')) this.saveExamsToStorage([]);
+                if (!localStorage.getItem('pintarTestResults')) this.saveResultsToStorage([]);
+                this.loadUsers();
+                this.loadExams();
+                this.loadResults();
+            },
+            handleRegister() {
+                if (!this.form.nama || !this.form.username || !this.form.password) { this.showNotif('Semua field wajib diisi!', 'error'); return; }
+                let users = this.getUsersFromStorage();
+                if (users.admins.find(u => u.username === this.form.username)) { this.showNotif('Username sudah digunakan!', 'error'); return; }
+                users.admins.push({ id: 'admin' + Date.now(), nama: this.form.nama, username: this.form.username, password: this.form.password, role: 'admin' });
+                this.saveUsersToStorage(users);
+                this.showNotif('Pendaftaran Admin berhasil! Silakan login.', 'success');
+                this.currentPage = 'login';
+            },
+            handleLogin() {
+                if (!this.form.username || !this.form.password) { this.showNotif('Username dan password wajib diisi!', 'error'); return; }
+                const users = this.getUsersFromStorage();
+                const userList = { admin: users.admins, guru: users.gurus, siswa: users.siswas }[this.selectedRole];
+                if (!userList) { this.showNotif('Peran tidak valid.', 'error'); return; }
+                const userFound = userList.find(u => u.username === this.form.username && u.password === this.form.password);
+                
+                if (userFound) {
+                    this.isLoggedIn = true;
+                    this.currentUser = { ...userFound };
+                    this.$nextTick(() => {
+                        this.currentView = this.currentUser.role + 'Dashboard';
+                        this.currentPage = 'dashboard';
+                        this.loadAllData();
+                        this.form = { nama: '', username: '', password: '' };
+                        this.showNotif(`Selamat datang, ${this.currentUser.nama}!`, 'success');
+                    });
+                } else {
+                    this.showNotif('Username atau password salah!', 'error');
+                }
+            },
+            loadAllData() {
+                this.loadUsers();
+                this.loadExams();
+                this.loadResults();
+            },
+            handleLogout() {
+                this.isLoggedIn = false;
+                this.currentUser = null;
+                this.resetToLanding();
+                this.showNotif('Anda telah berhasil logout.', 'success');
+            },
+            getPageTitle() { 
+                if (!this.currentUser) return "Memuat...";
+                const titles = {adminDashboard: "Dashboard Admin", manageGuru: "Kelola Data Guru", manageSiswa: "Kelola Data Siswa", hasilUjian: "Hasil Ujian", guruDashboard: "Dashboard Guru", manageSoal: "Buat Ujian & Soal", siswaDashboard: "Dashboard Siswa", examPage: "Pengerjaan Ujian", resultPage: "Hasil Ujian Anda", riwayatUjian: "Riwayat Ujian"};
+                return titles[this.currentView] || "Dashboard";
+            },
+            loadUsers() {
+                this.gurus = this.getUsersFromStorage().gurus;
+                this.siswas = this.getUsersFromStorage().siswas;
+            },
+            loadExams() { this.exams = this.getExamsFromStorage(); },
+            loadResults() { this.examResults = this.getResultsFromStorage(); },
+            openAddModal(role) { this.modalMode = 'add'; this.newUserForm = { id: null, nama: '', username: '', password: '', roleSpecific: '', role: role }; this.showUserModal = true; },
+            openEditModal(user) {
+                const specificProp = user.role === 'guru' ? user.mapel : user.kelas;
+                this.modalMode = 'edit'; this.newUserForm = { ...user, roleSpecific: specificProp, password: '' };
+                this.showUserModal = true;
+            },
+            closeModal() { this.showUserModal = false; this.showPasswordInModal = false; },
+            saveUser() {
+                let users = this.getUsersFromStorage();
+                const isGuru = this.newUserForm.role === 'guru';
+                const userList = isGuru ? users.gurus : users.siswas;
+                const specificPropName = isGuru ? 'mapel' : 'kelas';
+                if (userList.find(u => u.username === this.newUserForm.username && u.id !== this.newUserForm.id)) { this.showNotif('Username sudah digunakan!', 'error'); return; }
+                if (this.modalMode === 'add') {
+                    const newUser = { id: this.newUserForm.role + Date.now(), nama: this.newUserForm.nama, username: this.newUserForm.username, password: this.newUserForm.password, role: this.newUserForm.role, [specificPropName]: this.newUserForm.roleSpecific };
+                    userList.push(newUser);
+                    this.showNotif('Pengguna berhasil ditambahkan!', 'success');
+                } else {
+                    const index = userList.findIndex(u => u.id === this.newUserForm.id);
+                    if (index !== -1) {
+                        userList[index].nama = this.newUserForm.nama; userList[index].username = this.newUserForm.username; userList[index][specificPropName] = this.newUserForm.roleSpecific;
+                        if (this.newUserForm.password) userList[index].password = this.newUserForm.password;
+                        this.showNotif('Data pengguna berhasil diperbarui!', 'success');
+                    }
+                }
+                if (isGuru) users.gurus = userList; else users.siswas = userList;
+                this.saveUsersToStorage(users);
+                this.loadUsers(); this.closeModal();
+            },
+            openConfirmModal(message, action) {
+                this.confirmMessage = message; this.confirmAction = action; this.showConfirmModal = true;
+            },
+            closeConfirmModal() {
+                this.showConfirmModal = false; this.confirmMessage = ''; this.confirmAction = null;
+            },
+            executeConfirm() {
+                if (this.confirmAction) this.confirmAction();
+                this.closeConfirmModal();
+            },
+            deleteUser(userId, role) {
+                this.openConfirmModal('Apakah Anda yakin ingin menghapus pengguna ini?', () => {
+                    let users = this.getUsersFromStorage();
+                    if (role === 'guru') users.gurus = users.gurus.filter(u => u.id !== userId);
+                    else users.siswas = users.siswas.filter(u => u.id !== userId);
+                    this.saveUsersToStorage(users); 
+                    this.loadUsers();
+                    this.showNotif('Pengguna berhasil dihapus.', 'success');
+                });
+            },
+            // Exam Creation Logic
+            myExams() { return this.exams.filter(exam => exam.createdBy === this.currentUser.username); },
+            copyToken(token) {
+                // Fallback for environments where navigator.clipboard is not available or blocked
+                const textArea = document.createElement("textarea");
+                textArea.value = token;
+                textArea.style.position = "fixed";  // a must
+                textArea.style.left = "-9999px";    // a must
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    const successful = document.execCommand('copy');
+                    if(successful) {
+                        this.showNotif('Token berhasil disalin!');
+                    } else {
+                        this.showNotif('Gagal menyalin token.', 'error');
+                    }
+                } catch (err) {
+                    this.showNotif('Gagal menyalin token.', 'error');
+                }
+                document.body.removeChild(textArea);
+            },
+            createExam() {
+                if (!this.newExam.title || !this.newExam.kelas) { this.showNotif('Nama ujian dan kelas wajib diisi!', 'error'); return; }
+                this.editingExam = { ...this.newExam, id: 'exam' + Date.now(), token: Math.random().toString(36).substring(2, 8).toUpperCase(), questions: [], createdBy: this.currentUser.username, mapel: this.currentUser.mapel };
+            },
+            addQuestion() {
+                if (!this.newQuestion.question) { this.showNotif('Pertanyaan tidak boleh kosong!', 'error'); return; }
+                if (this.newQuestion.type === 'mcq' && this.newQuestion.options.some(o => o.trim() === '')) { this.showNotif('Semua pilihan jawaban harus diisi!', 'error'); return; }
+                this.editingExam.questions.push({ ...this.newQuestion });
+                this.newQuestion = { type: 'mcq', question: '', options: ['', '', '', ''], answer: 0 };
+            },
+            finishEditingExam() {
+                if (this.editingExam.questions.length === 0) { this.showNotif('Ujian harus memiliki minimal 1 soal!', 'error'); return; }
+                this.exams.push(this.editingExam);
+                this.saveExamsToStorage(this.exams);
+                this.showNotif('Ujian berhasil dibuat!', 'success');
+                this.editingExam = null;
+                this.newExam = { title: '', kelas: '', duration: 60, mapel: '' };
+                this.currentView = 'guruDashboard';
+            },
+
+            // Student Exam Logic
+            availableExams() { return this.exams.filter(exam => exam.kelas === this.currentUser.kelas); },
+            myResults() { return this.examResults.filter(result => result.studentId === this.currentUser.username).sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp)); },
+            getGuruName(username) {
+                const users = this.getUsersFromStorage();
+                const guru = users.gurus.find(g => g.username === username);
+                return guru ? guru.nama : 'Tidak diketahui';
+            },
+            startExam(examId) {
+                const tokenInput = document.getElementById('token-' + examId);
+                const exam = this.exams.find(e => e.id === examId);
+                if (exam && exam.token === tokenInput.value) {
+                    this.currentExam = exam;
+                    this.userAnswers = Array(exam.questions.length).fill(null);
+                    this.currentQuestionIndex = 0;
+                    this.timer.totalSeconds = exam.duration * 60;
+                    this.startTimer();
+                    this.currentView = 'examPage';
+                } else {
+                    this.showNotif('Token ujian salah!', 'error');
+                }
+            },
+            startTimer() {
+                this.updateTimerDisplay();
+                this.timer.interval = setInterval(() => {
+                    this.timer.totalSeconds--;
+                    this.updateTimerDisplay();
+                    if (this.timer.totalSeconds <= 0) this.finishExam();
+                }, 1000);
+            },
+            updateTimerDisplay() {
+                const hours = Math.floor(this.timer.totalSeconds / 3600).toString().padStart(2, '0');
+                const minutes = Math.floor((this.timer.totalSeconds % 3600) / 60).toString().padStart(2, '0');
+                const seconds = (this.timer.totalSeconds % 60).toString().padStart(2, '0');
+                this.timer.display = `${hours}:${minutes}:${seconds}`;
+            },
+            prevQuestion() { if(this.currentQuestionIndex > 0) this.currentQuestionIndex--; },
+            nextQuestion() { if(this.currentQuestionIndex < this.currentExam.questions.length - 1) this.currentQuestionIndex++; },
+            saveExamResult(result) {
+                let allResults = this.getResultsFromStorage();
+                allResults.push(result);
+                this.saveResultsToStorage(allResults);
+                this.loadResults(); 
+            },
+            finishExam() {
+                clearInterval(this.timer.interval);
+                let correct = 0, wrong = 0, essay = 0;
+                this.currentExam.questions.forEach((q, i) => {
+                    if (q.type === 'mcq') {
+                        if (q.answer === this.userAnswers[i]) correct++;
+                        else if (this.userAnswers[i] !== null) wrong++;
+                    } else if (q.type === 'essay') {
+                        essay++;
+                    }
+                });
+                const totalMcq = this.currentExam.questions.filter(q => q.type === 'mcq').length;
+                const score = totalMcq > 0 ? Math.round((correct / totalMcq) * 100) : 0;
+                this.examResult = { score: score, correct: correct, wrong: wrong, essay: essay };
+                this.saveExamResult({ examId: this.currentExam.id, examTitle: this.currentExam.title, studentId: this.currentUser.username, studentName: this.currentUser.nama, score: score, timestamp: new Date().toISOString() });
+                this.currentView = 'resultPage';
+            },
+
+            // Results View (Admin & Guru)
+            examsToShow() {
+                if (this.currentUser.role === 'admin') return this.exams;
+                if (this.currentUser.role === 'guru') return this.myExams();
+                return [];
+            },
+            getResultsForExam(examId) {
+                return this.examResults.filter(r => r.examId === examId).sort((a, b) => b.score - a.score);
+            },
+            viewResults() {
+                this.currentView = 'hasilUjian';
+            },
+            exportResultsToExcel(examId) {
+                const exam = this.exams.find(e => e.id === examId);
+                const results = this.getResultsForExam(examId);
+
+                if (!results || results.length === 0) {
+                    this.showNotif('Tidak ada data untuk diekspor.', 'error');
+                    return;
+                }
+
+                const dataToExport = results.map((result, index) => ({
+                    'Peringkat': index + 1,
+                    'Nama Siswa': result.studentName,
+                    'Nilai': result.score,
+                    'Waktu Mengerjakan': new Date(result.timestamp).toLocaleString('id-ID')
+                }));
+
+                const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Hasil Ujian');
+
+                const safeTitle = exam.title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+                const fileName = `hasil_ujian_${safeTitle}.xlsx`;
+
+                XLSX.writeFile(workbook, fileName);
+            }
+        }
+    }
+    </script>
+</body>
+</html>
+
