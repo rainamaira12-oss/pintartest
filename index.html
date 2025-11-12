@@ -7,6 +7,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <!-- INI SCRIPT PENTING UNTUK SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -143,7 +145,7 @@
                     <input :type="showPassword ? 'text' : 'password'" x-model="form.password" class="input-field w-full p-2.5 rounded-lg" required>
                     <button type="button" @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 top-7 px-3 flex items-center text-sm">
                         <svg x-show="!showPassword" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                        <svg x-show="showPassword" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .525-1.666 1.487-3.16 2.67-4.331M15 12a3 3 0 11-6 0 3 3 0 016 0zm6 0c.056-.173.107-.348.153-.525A19.953 19.953 0 0021.542 12c-1.274-4.057-5.064-7-9.542-7-1.135 0-2.236.223-3.28.631M3 3l18 18" /></svg>
+                        <svg x-show="showPassword" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .525-1.666 1.487-3.16 2.67-4.331M15 12a3 3 0 11-6 0 3 3 0 016 0zm6 0c.056-.173.107-.348.153-.525A19.953 19.953 0 0021.542 12c-1.274-4.057-5.064 7-9.542 7-1.135 0-2.236.223-3.28.631M3 3l18 18" /></svg>
                     </button>
                 </div>
                 <button type="button" @click="currentPage === 'login' ? handleLogin() : handleRegister()" class="w-full btn-primary font-medium rounded-lg text-sm px-5 py-2.5 text-center" x-text="currentPage === 'login' ? 'Login' : 'Daftar'"></button>
@@ -344,7 +346,7 @@
                         <template x-for="exam in examsToShow()" :key="exam.id">
                              <div class="card p-6 rounded-lg">
                                 <h2 class="text-2xl font-bold mb-2" x-text="exam.title"></h2>
-                                <p class="mb-6">Kelas <span class="font-semibold" x-text="exam.kelas"></span><span x-show="currentUser.role === 'admin'"> oleh <span class="font-semibold" x-text="getGuruName(exam.createdBy)"></span></span></p>
+                                <p class="mb-6">Kelas <span class="font-semibold" x-text="exam.kelas"></span><span x-show="currentUser.role === 'admin'"> oleh <span class="font-semibold" x-text="getGuruName(exam.created_by)"></span></span></p>
                                 
                                 <template x-if="getResultsForExam(exam.id).length > 0">
                                     <div>
@@ -356,7 +358,7 @@
                                                 <template x-if="getResultsForExam(exam.id)[1]">
                                                     <div class="card p-4 rounded-lg text-center border-2 border-slate-400 h-full flex flex-col justify-center">
                                                         <div class="text-4xl">🥈</div>
-                                                        <h4 class="font-bold text-lg" x-text="getResultsForExam(exam.id)[1].studentName"></h4>
+                                                        <h4 class="font-bold text-lg" x-text="getResultsForExam(exam.id)[1].student_name"></h4>
                                                         <p class="text-2xl font-bold text-primary" x-text="getResultsForExam(exam.id)[1].score"></p>
                                                     </div>
                                                 </template>
@@ -366,7 +368,7 @@
                                                 <template x-if="getResultsForExam(exam.id)[0]">
                                                     <div class="card p-6 rounded-lg text-center border-4 border-yellow-400 transform md:scale-110">
                                                         <div class="text-5xl">🥇</div>
-                                                        <h4 class="font-bold text-xl" x-text="getResultsForExam(exam.id)[0].studentName"></h4>
+                                                        <h4 class="font-bold text-xl" x-text="getResultsForExam(exam.id)[0].student_name"></h4>
                                                         <p class="text-3xl font-bold text-primary" x-text="getResultsForExam(exam.id)[0].score"></p>
                                                     </div>
                                                 </template>
@@ -376,7 +378,7 @@
                                                 <template x-if="getResultsForExam(exam.id)[2]">
                                                      <div class="card p-4 rounded-lg text-center border-2 border-orange-400 h-full flex flex-col justify-center">
                                                         <div class="text-4xl">🥉</div>
-                                                        <h4 class="font-bold text-lg" x-text="getResultsForExam(exam.id)[2].studentName"></h4>
+                                                        <h4 class="font-bold text-lg" x-text="getResultsForExam(exam.id)[2].student_name"></h4>
                                                         <p class="text-2xl font-bold text-primary" x-text="getResultsForExam(exam.id)[2].score"></p>
                                                     </div>
                                                 </template>
@@ -405,8 +407,8 @@
                                                     <template x-for="(result, index) in getResultsForExam(exam.id)">
                                                         <tr class="border-b border-border-color">
                                                             <td class="p-4" x-text="index + 1"></td>
-                                                            <td class="p-4" x-text="result.studentName"></td>
-                                                            <td class="p-4 font-bold" x-text="result.score"></td>
+                                                            <td class="p-4" x-text="result.student_name"></td>
+                                                            <td class="p-4" x-text="result.score"></td>
                                                             <td class="p-4" x-text="new Date(result.timestamp).toLocaleString('id-ID')"></td>
                                                         </tr>
                                                     </template>
@@ -417,7 +419,7 @@
                                 </template>
                                  <template x-if="getResultsForExam(exam.id).length === 0">
                                     <p class="text-center p-4">Belum ada siswa yang mengerjakan ujian ini.</p>
-                                </template>
+                                 </template>
                             </div>
                         </template>
                     </div>
@@ -436,7 +438,7 @@
                                    <div>
                                        <span class="text-xs px-2 py-1 rounded-full btn-accent" x-text="exam.mapel"></span>
                                        <h3 class="text-lg font-bold mt-2" x-text="exam.title"></h3>
-                                       <p class="text-sm mt-1">Oleh: <span x-text="getGuruName(exam.createdBy)"></span></p>
+                                       <p class="text-sm mt-1">Oleh: <span x-text="getGuruName(exam.created_by)"></span></p>
                                        <p class="text-sm mt-1">Durasi: <span x-text="exam.duration + ' Menit'"></span></p>
                                    </div>
                                    <div class="mt-4">
@@ -464,8 +466,8 @@
                                     </template>
                                     <template x-for="result in myResults()" :key="result.timestamp">
                                         <tr class="border-b border-border-color">
-                                            <td class="p-4" x-text="result.examTitle"></td>
-                                            <td class="p-4 font-bold" x-text="result.score"></td>
+                                            <td class="p-4" x-text="result.exam_title"></td>
+                                            <td class="p-4" x-text="result.score"></td>
                                             <td class="p-4" x-text="new Date(result.timestamp).toLocaleString('id-ID')"></td>
                                         </tr>
                                     </template>
@@ -542,7 +544,7 @@
                 <div class="mb-4 relative">
                     <label class="block mb-2 text-sm font-medium">Password</label>
                     <input :type="showPasswordInModal ? 'text' : 'password'" x-model="newUserForm.password" class="input-field w-full p-2.5 rounded-lg" :placeholder="modalMode === 'edit' ? 'Kosongkan jika tidak diubah' : ''" :required="modalMode === 'add'">
-                    <button type="button" @click="showPasswordInModal = !showPasswordInModal" class="absolute inset-y-0 right-0 top-7 px-3 flex items-center text-sm"><svg x-show="!showPasswordInModal" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg><svg x-show="showPasswordInModal" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .525-1.666 1.487-3.16 2.67-4.331M15 12a3 3 0 11-6 0 3 3 0 016 0zm6 0c.056-.173.107-.348.153-.525A19.953 19.953 0 0021.542 12c-1.274-4.057-5.064-7-9.542-7-1.135 0-2.236.223-3.28.631M3 3l18 18" /></svg></button>
+                    <button type="button" @click="showPasswordInModal = !showPasswordInModal" class="absolute inset-y-0 right-0 top-7 px-3 flex items-center text-sm"><svg x-show="!showPasswordInModal" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg><svg x-show="showPasswordInModal" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .525-1.666 1.487-3.16 2.67-4.331M15 12a3 3 0 11-6 0 3 3 0 016 0zm6 0c.056-.173.107-.348.153-.525A19.953 19.953 0 0021.542 12c-1.274-4.057-5.064 7-9.542 7-1.135 0-2.236.223-3.28.631M3 3l18 18" /></svg></button>
                 </div>
                 <div class="mb-6"><label class="block mb-2 text-sm font-medium" x-text="newUserForm.role === 'guru' ? 'Mata Pelajaran' : 'Kelas'"></label><input type="text" x-model="newUserForm.roleSpecific" class="input-field w-full p-2.5 rounded-lg" required></div>
                 <div class="flex justify-end space-x-4">
@@ -569,6 +571,15 @@
     function pintarTestApp() {
         return {
             // State
+            supabase: null,
+            // ▼▼▼ PENTING: ANDA HARUS MENGISI BAGIAN INI ▼▼▼
+            // Error 'Supabase URL and Key not set' akan hilang setelah Anda mengisi ini.
+            // 1. Buka file 'panduan_supabase.md'.
+            // 2. Ikuti Langkah 2 di panduan itu untuk MENYALIN URL & Kunci API Anda.
+            // 3. TEMPELKAN di dua baris di bawah ini menggantikan 'MASUKKAN_..._DI_SINI'.
+            supabaseUrl: 'https://gwqsczyylhcrvltezcuz.supabase.co', 
+            supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3cXNjenl5bGhjcnZsdGV6Y3V6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEwMjQ3MTksImV4cCI6MjA3NjYwMDcxOX0.t1hIg0H2LzBAr-1YOjRgkbwYwDjomxJtyM_7_q36WKM', 
+            // ▲▲▲ BATAS AKHIR KONFIGURASI WAJIB ▲▲▲
             currentPage: 'landing', currentView: '', selectedRole: '',
             isLoggedIn: false, currentUser: null,
             form: { nama: '', username: '', password: '' },
@@ -589,14 +600,29 @@
             showConfirmModal: false, confirmAction: null, confirmMessage: '',
 
             // Methods
-            init() {
+            async init() {
                 this.setTheme(localStorage.getItem('pintarTestTheme') || 'galaxy');
-                this.loadInitialData();
-                console.log("PintarTest App Initialized");
+                // Pengecekan Kunci API
+                if (this.supabaseUrl.startsWith('MASUKKAN') || this.supabaseKey.startsWith('MASUKKAN')) {
+                    console.error("KONFIGURASI WAJIB BELUM SELESAI: Buka file pintartest.html, scroll ke bawah, dan isi supabaseUrl & supabaseKey.");
+                    this.showNotif("Koneksi Gagal! Anda belum memasukkan URL/Kunci Supabase di dalam kode.", "error");
+                    return; // Menghentikan eksekusi jika kunci belum diatur
+                }
+                
+                // Inisialisasi Supabase
+                try {
+                    this.supabase = supabase.createClient(this.supabaseUrl, this.supabaseKey);
+                    if(!this.supabase) throw new Error("Objek Supabase gagal dibuat.");
+                    console.log("PintarTest App Initialized with Supabase");
+                } catch (e) {
+                    console.error("Error saat inisialisasi Supabase:", e.message);
+                    this.showNotif("Koneksi Supabase Gagal. Cek kembali URL/Kunci Anda.", "error");
+                }
             },
             setTheme(newTheme) {
                 this.theme = newTheme;
                 document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('pintarTestTheme', newTheme);
             },
             showNotif(message, type = 'success') {
                 this.notification = { message, type, show: true };
@@ -611,55 +637,47 @@
                 this.selectedRole = role;
                 this.currentPage = 'login';
             },
-            getUsersFromStorage() { return JSON.parse(localStorage.getItem('pintarTestUsers')) || { admins: [], gurus: [], siswas: [] }; },
-            saveUsersToStorage(users) { localStorage.setItem('pintarTestUsers', JSON.stringify(users)); },
-            getExamsFromStorage() { return JSON.parse(localStorage.getItem('pintarTestExams')) || []; },
-            saveExamsToStorage(exams) { localStorage.setItem('pintarTestExams', JSON.stringify(exams)); },
-            getResultsFromStorage() { return JSON.parse(localStorage.getItem('pintarTestResults')) || []; },
-            saveResultsToStorage(results) { localStorage.setItem('pintarTestResults', JSON.stringify(results)); },
-
-            loadInitialData() {
-                if (!localStorage.getItem('pintarTestUsers')) this.saveUsersToStorage({ admins: [], gurus: [], siswas: [] });
-                if (!localStorage.getItem('pintarTestExams')) this.saveExamsToStorage([]);
-                if (!localStorage.getItem('pintarTestResults')) this.saveResultsToStorage([]);
-                this.loadUsers();
-                this.loadExams();
-                this.loadResults();
+            
+            async loadAllData() {
+                if (!this.supabase) return; // Jangan lakukan apa-apa jika supabase gagal init
+                await this.loadUsers();
+                await this.loadExams();
+                await this.loadResults();
             },
-            handleRegister() {
+            
+            async handleRegister() {
+                if (!this.supabase) { this.showNotif("Koneksi database gagal.", "error"); return; }
                 if (!this.form.nama || !this.form.username || !this.form.password) { this.showNotif('Semua field wajib diisi!', 'error'); return; }
-                let users = this.getUsersFromStorage();
-                if (users.admins.find(u => u.username === this.form.username)) { this.showNotif('Username sudah digunakan!', 'error'); return; }
-                users.admins.push({ id: 'admin' + Date.now(), nama: this.form.nama, username: this.form.username, password: this.form.password, role: 'admin' });
-                this.saveUsersToStorage(users);
-                this.showNotif('Pendaftaran Admin berhasil! Silakan login.', 'success');
-                this.currentPage = 'login';
-            },
-            handleLogin() {
-                if (!this.form.username || !this.form.password) { this.showNotif('Username dan password wajib diisi!', 'error'); return; }
-                const users = this.getUsersFromStorage();
-                const userList = { admin: users.admins, guru: users.gurus, siswa: users.siswas }[this.selectedRole];
-                if (!userList) { this.showNotif('Peran tidak valid.', 'error'); return; }
-                const userFound = userList.find(u => u.username === this.form.username && u.password === this.form.password);
                 
-                if (userFound) {
-                    this.isLoggedIn = true;
-                    this.currentUser = { ...userFound };
-                    this.$nextTick(() => {
-                        this.currentView = this.currentUser.role + 'Dashboard';
-                        this.currentPage = 'dashboard';
-                        this.loadAllData();
-                        this.form = { nama: '', username: '', password: '' };
-                        this.showNotif(`Selamat datang, ${this.currentUser.nama}!`, 'success');
-                    });
+                const { data, error } = await this.supabase.from('admins').insert({ nama: this.form.nama, username: this.form.username, password: this.form.password, role: 'admin' });
+                if (error) {
+                    this.showNotif('Gagal mendaftar: ' + error.message, 'error');
                 } else {
-                    this.showNotif('Username atau password salah!', 'error');
+                    this.showNotif('Pendaftaran Admin berhasil! Silakan login.', 'success');
+                    this.currentPage = 'login';
                 }
             },
-            loadAllData() {
-                this.loadUsers();
-                this.loadExams();
-                this.loadResults();
+            async handleLogin() {
+                if (!this.form.username || !this.form.password) { this.showNotif('Username dan password wajib diisi!', 'error'); return; }
+                 if (!this.supabase) {
+                    this.showNotif('Koneksi database gagal. Cek konfigurasi URL/Kunci API.', 'error');
+                    return;
+                }
+                const tableName = this.selectedRole + 's'; // admins, gurus, siswas
+                
+                const { data, error } = await this.supabase.from(tableName).select('*').eq('username', this.form.username).eq('password', this.form.password).single();
+
+                if (error || !data) {
+                    this.showNotif('Username atau password salah!', 'error');
+                } else {
+                    this.isLoggedIn = true;
+                    this.currentUser = data;
+                    await this.loadAllData();
+                    this.currentView = this.currentUser.role + 'Dashboard';
+                    this.currentPage = 'dashboard';
+                    this.form = { nama: '', username: '', password: '' };
+                    this.showNotif(`Selamat datang, ${this.currentUser.nama}!`, 'success');
+                }
             },
             handleLogout() {
                 this.isLoggedIn = false;
@@ -672,12 +690,24 @@
                 const titles = {adminDashboard: "Dashboard Admin", manageGuru: "Kelola Data Guru", manageSiswa: "Kelola Data Siswa", hasilUjian: "Hasil Ujian", guruDashboard: "Dashboard Guru", manageSoal: "Buat Ujian & Soal", siswaDashboard: "Dashboard Siswa", examPage: "Pengerjaan Ujian", resultPage: "Hasil Ujian Anda", riwayatUjian: "Riwayat Ujian"};
                 return titles[this.currentView] || "Dashboard";
             },
-            loadUsers() {
-                this.gurus = this.getUsersFromStorage().gurus;
-                this.siswas = this.getUsersFromStorage().siswas;
+
+            async loadUsers() {
+                if (!this.supabase) return;
+                const { data: gurusData, error: gurusError } = await this.supabase.from('gurus').select('*');
+                if (gurusData) this.gurus = gurusData;
+                const { data: siswasData, error: siswasError } = await this.supabase.from('siswas').select('*');
+                if (siswasData) this.siswas = siswasData;
             },
-            loadExams() { this.exams = this.getExamsFromStorage(); },
-            loadResults() { this.examResults = this.getResultsFromStorage(); },
+            async loadExams() {
+                if (!this.supabase) return;
+                const { data, error } = await this.supabase.from('exams').select('*');
+                if (data) this.exams = data;
+            },
+            async loadResults() {
+                if (!this.supabase) return;
+                const { data, error } = await this.supabase.from('results').select('*');
+                if (data) this.examResults = data;
+            },
             openAddModal(role) { this.modalMode = 'add'; this.newUserForm = { id: null, nama: '', username: '', password: '', roleSpecific: '', role: role }; this.showUserModal = true; },
             openEditModal(user) {
                 const specificProp = user.role === 'guru' ? user.mapel : user.kelas;
@@ -685,27 +715,39 @@
                 this.showUserModal = true;
             },
             closeModal() { this.showUserModal = false; this.showPasswordInModal = false; },
-            saveUser() {
-                let users = this.getUsersFromStorage();
-                const isGuru = this.newUserForm.role === 'guru';
-                const userList = isGuru ? users.gurus : users.siswas;
-                const specificPropName = isGuru ? 'mapel' : 'kelas';
-                if (userList.find(u => u.username === this.newUserForm.username && u.id !== this.newUserForm.id)) { this.showNotif('Username sudah digunakan!', 'error'); return; }
+            async saveUser() {
+                if (!this.supabase) { this.showNotif("Koneksi database gagal.", "error"); return; }
+                const tableName = this.newUserForm.role + 's';
+                const specificPropName = this.newUserForm.role === 'guru' ? 'mapel' : 'kelas';
+
+                let userData = {
+                    nama: this.newUserForm.nama,
+                    username: this.newUserForm.username,
+                    role: this.newUserForm.role,
+                    [specificPropName]: this.newUserForm.roleSpecific,
+                    password: this.newUserForm.password
+                };
+
                 if (this.modalMode === 'add') {
-                    const newUser = { id: this.newUserForm.role + Date.now(), nama: this.newUserForm.nama, username: this.newUserForm.username, password: this.newUserForm.password, role: this.newUserForm.role, [specificPropName]: this.newUserForm.roleSpecific };
-                    userList.push(newUser);
-                    this.showNotif('Pengguna berhasil ditambahkan!', 'success');
-                } else {
-                    const index = userList.findIndex(u => u.id === this.newUserForm.id);
-                    if (index !== -1) {
-                        userList[index].nama = this.newUserForm.nama; userList[index].username = this.newUserForm.username; userList[index][specificPropName] = this.newUserForm.roleSpecific;
-                        if (this.newUserForm.password) userList[index].password = this.newUserForm.password;
-                        this.showNotif('Data pengguna berhasil diperbarui!', 'success');
+                     if (!this.newUserForm.password) {
+                        this.showNotif('Password wajib diisi untuk pengguna baru!', 'error');
+                        return;
                     }
+                    const { error } = await this.supabase.from(tableName).insert(userData);
+                    if (error) { this.showNotif('Gagal menyimpan: ' + error.message, 'error'); } // <-- INI PERBAIKANNYA (mengganti _ menjadi +)
+                    else { this.showNotif('Pengguna berhasil ditambahkan!', 'success'); }
+                } else {
+                    // Hanya update password jika diisi
+                    if (!userData.password) {
+                        delete userData.password;
+                    }
+                    const { error } = await this.supabase.from(tableName).update(userData).eq('id', this.newUserForm.id);
+                    if (error) { this.showNotif('Gagal update: ' + error.message, 'error'); }
+                    else { this.showNotif('Data pengguna berhasil diperbarui!', 'success'); }
                 }
-                if (isGuru) users.gurus = userList; else users.siswas = userList;
-                this.saveUsersToStorage(users);
-                this.loadUsers(); this.closeModal();
+                
+                await this.loadUsers();
+                this.closeModal();
             },
             openConfirmModal(message, action) {
                 this.confirmMessage = message; this.confirmAction = action; this.showConfirmModal = true;
@@ -718,17 +760,16 @@
                 this.closeConfirmModal();
             },
             deleteUser(userId, role) {
-                this.openConfirmModal('Apakah Anda yakin ingin menghapus pengguna ini?', () => {
-                    let users = this.getUsersFromStorage();
-                    if (role === 'guru') users.gurus = users.gurus.filter(u => u.id !== userId);
-                    else users.siswas = users.siswas.filter(u => u.id !== userId);
-                    this.saveUsersToStorage(users); 
-                    this.loadUsers();
-                    this.showNotif('Pengguna berhasil dihapus.', 'success');
+                this.openConfirmModal('Apakah Anda yakin ingin menghapus pengguna ini?', async () => {
+                    if (!this.supabase) { this.showNotif("KoneKoneksi database gagal.", "error"); return; }
+                    const { error } = await this.supabase.from(role + 's').delete().eq('id', userId);
+                    if (error) { this.showNotif(error.message, 'error'); }
+                    else { this.showNotif('Pengguna berhasil dihapus.', 'success'); }
+                    await this.loadUsers();
                 });
             },
             // Exam Creation Logic
-            myExams() { return this.exams.filter(exam => exam.createdBy === this.currentUser.username); },
+            myExams() { return this.exams.filter(exam => exam.created_by === this.currentUser.username); },
             copyToken(token) {
                 // Fallback for environments where navigator.clipboard is not available or blocked
                 const textArea = document.createElement("textarea");
@@ -752,7 +793,7 @@
             },
             createExam() {
                 if (!this.newExam.title || !this.newExam.kelas) { this.showNotif('Nama ujian dan kelas wajib diisi!', 'error'); return; }
-                this.editingExam = { ...this.newExam, id: 'exam' + Date.now(), token: Math.random().toString(36).substring(2, 8).toUpperCase(), questions: [], createdBy: this.currentUser.username, mapel: this.currentUser.mapel };
+                this.editingExam = { id: 'exam' + Date.now(), ...this.newExam, token: Math.random().toString(36).substring(2, 8).toUpperCase(), questions: [], created_by: this.currentUser.username, mapel: this.currentUser.mapel };
             },
             addQuestion() {
                 if (!this.newQuestion.question) { this.showNotif('Pertanyaan tidak boleh kosong!', 'error'); return; }
@@ -760,22 +801,37 @@
                 this.editingExam.questions.push({ ...this.newQuestion });
                 this.newQuestion = { type: 'mcq', question: '', options: ['', '', '', ''], answer: 0 };
             },
-            finishEditingExam() {
+            async finishEditingExam() {
+                if (!this.supabase) { this.showNotif("Koneksi database gagal.", "error"); return; }
                 if (this.editingExam.questions.length === 0) { this.showNotif('Ujian harus memiliki minimal 1 soal!', 'error'); return; }
-                this.exams.push(this.editingExam);
-                this.saveExamsToStorage(this.exams);
-                this.showNotif('Ujian berhasil dibuat!', 'success');
-                this.editingExam = null;
-                this.newExam = { title: '', kelas: '', duration: 60, mapel: '' };
-                this.currentView = 'guruDashboard';
+                
+                // Pastikan nama kolom di sini SAMA PERSIS dengan di SQL
+                const { error } = await this.supabase.from('exams').insert({
+                    id: this.editingExam.id,
+                    title: this.editingExam.title,
+                    kelas: this.editingExam.kelas,
+                    duration: this.editingExam.duration,
+                    mapel: this.editingExam.mapel,
+                    created_by: this.editingExam.created_by, // Menggunakan snake_case
+                    token: this.editingExam.token,
+                    questions: this.editingExam.questions
+                });
+
+                if (error) { this.showNotif(error.message, 'error'); }
+                else {
+                    this.showNotif('Ujian berhasil dibuat!', 'success');
+                    await this.loadExams();
+                    this.editingExam = null;
+                    this.newExam = { title: '', kelas: '', duration: 60, mapel: '' };
+                    this.currentView = 'guruDashboard';
+                }
             },
 
             // Student Exam Logic
             availableExams() { return this.exams.filter(exam => exam.kelas === this.currentUser.kelas); },
-            myResults() { return this.examResults.filter(result => result.studentId === this.currentUser.username).sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp)); },
+            myResults() { return this.examResults.filter(result => result.student_id === this.currentUser.username).sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp)); },
             getGuruName(username) {
-                const users = this.getUsersFromStorage();
-                const guru = users.gurus.find(g => g.username === username);
+                const guru = this.gurus.find(g => g.username === username);
                 return guru ? guru.nama : 'Tidak diketahui';
             },
             startExam(examId) {
@@ -808,13 +864,13 @@
             },
             prevQuestion() { if(this.currentQuestionIndex > 0) this.currentQuestionIndex--; },
             nextQuestion() { if(this.currentQuestionIndex < this.currentExam.questions.length - 1) this.currentQuestionIndex++; },
-            saveExamResult(result) {
-                let allResults = this.getResultsFromStorage();
-                allResults.push(result);
-                this.saveResultsToStorage(allResults);
-                this.loadResults(); 
+            async saveExamResult(result) {
+                if (!this.supabase) { this.showNotif("Koneksi database gagal.", "error"); return; }
+                const { error } = await this.supabase.from('results').insert(result);
+                if (error) { this.showNotif(error.message, 'error'); }
+                else { await this.loadResults(); }
             },
-            finishExam() {
+            async finishExam() {
                 clearInterval(this.timer.interval);
                 let correct = 0, wrong = 0, essay = 0;
                 this.currentExam.questions.forEach((q, i) => {
@@ -828,18 +884,27 @@
                 const totalMcq = this.currentExam.questions.filter(q => q.type === 'mcq').length;
                 const score = totalMcq > 0 ? Math.round((correct / totalMcq) * 100) : 0;
                 this.examResult = { score: score, correct: correct, wrong: wrong, essay: essay };
-                this.saveExamResult({ examId: this.currentExam.id, examTitle: this.currentExam.title, studentId: this.currentUser.username, studentName: this.currentUser.nama, score: score, timestamp: new Date().toISOString() });
+                
+                // Menggunakan snake_case LENGKAP sesuai SQL
+                await this.saveExamResult({ 
+                    exam_id: this.currentExam.id, 
+                    exam_title: this.currentExam.title, 
+                    student_id: this.currentUser.username, 
+                    student_name: this.currentUser.nama, 
+                    score: score
+                });
                 this.currentView = 'resultPage';
             },
 
             // Results View (Admin & Guru)
             examsToShow() {
+                if (!this.currentUser) return [];
                 if (this.currentUser.role === 'admin') return this.exams;
                 if (this.currentUser.role === 'guru') return this.myExams();
                 return [];
             },
             getResultsForExam(examId) {
-                return this.examResults.filter(r => r.examId === examId).sort((a, b) => b.score - a.score);
+                return this.examResults.filter(r => r.exam_id === examId).sort((a, b) => b.score - a.score);
             },
             viewResults() {
                 this.currentView = 'hasilUjian';
@@ -855,7 +920,7 @@
 
                 const dataToExport = results.map((result, index) => ({
                     'Peringkat': index + 1,
-                    'Nama Siswa': result.studentName,
+                    'Nama Siswa': result.student_name,
                     'Nilai': result.score,
                     'Waktu Mengerjakan': new Date(result.timestamp).toLocaleString('id-ID')
                 }));
@@ -864,7 +929,7 @@
                 const workbook = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(workbook, worksheet, 'Hasil Ujian');
 
-                const safeTitle = exam.title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+                const safeTitle = exam.title.replace(/[^a-z0-g]/gi, '_').toLowerCase();
                 const fileName = `hasil_ujian_${safeTitle}.xlsx`;
 
                 XLSX.writeFile(workbook, fileName);
@@ -874,4 +939,3 @@
     </script>
 </body>
 </html>
-
